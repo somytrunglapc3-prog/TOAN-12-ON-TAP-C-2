@@ -1,0 +1,1165 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BÀI TẬP CUỐI CHƯƠNG II: VECTƠ VÀ HỆ TRỤC TỌA ĐỘ TRONG KHÔNG GIAN (CHUẨN SƯ PHẠM 3D)</title>
+    
+    <script>
+        window.MathJax = { 
+            tex: { inlineMath: [['$', '$'], ['\\(', '\\)']], processEscapes: true },
+            svg: { fontCache: 'global' },
+            startup: { typeset: true }
+        };
+    </script>
+    <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+ 
+    <style>
+        :root {
+            --primary: #0056b3; --secondary: #eef2f5; --text: #333;
+            --correct: #d4edda; --correct-border: #c3e6cb;
+            --incorrect: #f8d7da; --incorrect-border: #f5c6cb;
+            --graph-blue: #0056b3; --graph-red: #dc3545; --font-size: 14pt;
+            --illu-size: 270px; 
+        }
+        * { box-sizing: border-box; } 
+        body { font-family: 'Segoe UI', sans-serif; font-size: var(--font-size); line-height: 1.6; color: var(--text); max-width: 980px; margin: 0 auto; padding: 10px 20px; background-color: #f4f7f6; transition: max-width 0.3s ease, font-size 0.2s ease; overflow-x: hidden; }
+        h1, h2, h3, h4 { color: var(--primary); margin-top: 0; }
+        .box { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); margin-bottom: 20px; width: 100%;}
+        .theory-box { border-left: 5px solid var(--primary); }
+        .theory-section { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; margin-bottom: 22px; border-bottom: 1px dashed #ccc; padding-bottom: 22px;}
+        .theory-section:last-child { border-bottom: none; }
+        .theory-content { flex: 1 1 55%; min-width: 280px; padding-right: 18px; }
+        .theory-illu { flex: 0 0 var(--illu-size); width: var(--illu-size); text-align: center; background: #fafbfc; border-radius: 10px; padding: 10px; border: 1px solid #d0d7de; transition: all 0.3s ease; box-shadow: inset 0 1px 3px rgba(0,0,0,0.05); }
+        .theory-illu canvas { width: 100%; height: auto; aspect-ratio: 1 / 1; cursor: grab; border-radius: 6px; background: #ffffff; border: 1px solid #eee; touch-action: none; }
+        .theory-illu canvas:active { cursor: grabbing; }
+        .theory-illu span { display: block; font-size: 0.8em; color: #555; font-style: italic; margin-top: 6px; }
+        .mini-3d-bar { display: flex; justify-content: center; gap: 5px; margin-top: 6px; flex-wrap: wrap; }
+        .mini-btn { background: #e9ecef; color: #333; border: 1px solid #ced4da; padding: 4px 9px; font-size: 0.75em; border-radius: 4px; cursor: pointer; font-weight: 600; }
+        .mini-btn:hover { background: var(--primary); color: #fff; border-color: var(--primary); transform: none; }
+        .mini-btn.active { background: #28a745; color: white; border-color: #28a745; }
+
+        /* KHUNG MÔ PHỎNG 3D TƯƠNG TÁC TRUNG TÂM */
+        .sim3d-wrapper { background: linear-gradient(135deg, #f8fbff 0%, #eef5ff 100%); border: 2px solid var(--primary); border-radius: 10px; padding: 15px; margin: 15px 0 25px 0; }
+        .sim3d-grid { display: flex; flex-wrap: wrap; gap: 15px; align-items: stretch; }
+        .sim3d-stage { flex: 1 1 420px; background: #fff; border-radius: 8px; border: 1px solid #ccd6e0; padding: 10px; text-align: center; position: relative; }
+        .sim3d-stage canvas { width: 100%; max-width: 500px; height: auto; aspect-ratio: 4 / 3; cursor: grab; touch-action: none; }
+        .sim3d-stage canvas:active { cursor: grabbing; }
+        .sim3d-controls { flex: 1 1 280px; background: #fff; border-radius: 8px; border: 1px solid #ccd6e0; padding: 15px; display: flex; flex-direction: column; justify-content: space-between; font-size: 0.9em; }
+        .mode-btn-group { display: flex; flex-direction: column; gap: 7px; margin-bottom: 10px; }
+        .mode-btn { padding: 8px 10px; font-size: 0.9em; background: #eef2f5; color: #222; border: 1px solid #ced4da; border-radius: 6px; cursor: pointer; text-align: left; font-weight: bold; transition: 0.2s; }
+        .mode-btn:hover { background: #dce4ec; transform: none; }
+        .mode-btn.active { background: var(--primary); color: white; border-color: var(--primary); }
+        .view-btn-group { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+        .view-btn { flex: 1 1 45%; padding: 6px 8px; font-size: 0.85em; background: #0056b3; color: white; border: none; border-radius: 4px; cursor: pointer; }
+        .view-btn:hover { background: #003d82; }
+        .view-btn.toggle-rot { background: #6c757d; flex: 1 1 100%; font-size: 0.95em; }
+        .view-btn.toggle-rot.running { background: #28a745; }
+        .legend-bar { display: flex; justify-content: center; gap: 15px; font-size: 0.82em; color: #444; margin-top: 6px; padding-top: 6px; border-top: 1px dashed #e0e0e0; flex-wrap: wrap; }
+
+        .control-panel { background: var(--secondary); display: flex; gap: 8px; flex-wrap: wrap; align-items: center; justify-content: center; position: sticky; top: 0; z-index: 9999; box-shadow: 0 6px 10px rgba(0,0,0,0.15); border: 2px solid var(--primary); padding: 8px 10px !important; font-size: 0.85em; }
+        .control-panel label { font-weight: bold; white-space: nowrap; }
+        .control-panel input { width: 45px; padding: 3px; text-align: center; border: 1px solid #ccc; border-radius: 4px; font-size: inherit;}
+        .control-panel button { padding: 5px 10px; font-size: inherit; } 
+        button { background-color: var(--primary); color: white; border: none; padding: 10px 18px; border-radius: 4px; cursor: pointer; font-weight: bold; transition: background 0.3s; font-size: inherit; }
+        button:hover { background-color: #004494; transform: translateY(-1px); }
+        button.submit-btn { background-color: #28a745; font-size: 1.1em; padding: 12px 25px; margin-top: 15px; width: 100%;}
+        button.submit-btn:hover { background-color: #218838; }
+        .font-controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px; margin-right: 5px; border-right: 2px solid #ccc; padding-right: 10px; }
+        button.font-btn { background-color: #6c757d; padding: 4px 8px; }
+        button.font-btn:hover { background-color: #5a6268; }
+        .scroll-area { padding: 5px; }
+        .table-responsive { width: 100%; overflow-x: auto; margin: 10px 0; display: block; -webkit-overflow-scrolling: touch; }
+        .question { margin-top: 15px; padding: 15px; border: 1px solid #e2e2e2; border-radius: 8px; background: #fff; box-shadow: 0 2px 4px rgba(0,0,0,0.02);}
+        .options { list-style-type: none; padding-left: 0; margin-top: 10px; }
+        .options li { padding: 8px; margin-bottom: 5px; border-radius: 4px; border: 1px solid transparent; transition: 0.2s;}
+        .options label { cursor: pointer; display: flex; align-items: center; gap: 10px; width: 100%;}
+        input[type="radio"] { width: 1.5em; height: 1.5em; cursor: pointer; accent-color: var(--primary); flex-shrink: 0; }
+        .tf-table { width: 100%; border-collapse: collapse; min-width: 500px; text-align: center; }
+        .tf-table th, .tf-table td { border: 1px solid #ddd; padding: 10px; vertical-align: middle; }
+        .tf-table td:first-child { text-align: left; }
+        .short-ans-input { padding: 6px; width: 120px; text-align: center; border: 1px solid #ccc; border-radius: 4px; font-weight: bold; font-size: inherit;}
+        .is-correct { background-color: var(--correct) !important; border-color: var(--correct-border) !important; }
+        .is-incorrect { background-color: var(--incorrect) !important; border-color: #f5c6cb !important; }
+        .feedback { font-weight: bold; margin-left: 10px; font-size: 0.9em; }
+        .feedback.text-correct { color: #155724; }
+        .feedback.text-incorrect { color: #721c24; }
+        .advice-box { margin-top: 20px; padding: 15px; border-radius: 8px; text-align: center; font-weight: bold; font-size: 1.1em; display: none; }
+        .tip-box { padding: 12px 15px; margin: 12px 0; border-radius: 6px; border-left: 5px solid; font-size: 0.95em; }
+        .tip-yellow { background: #fff3cd; border-color: #ffc107; color: #856404; }
+        .tip-green { background: #d4edda; border-color: #28a745; color: #155724; }
+        .tip-blue { background: #e7f3fe; border-color: #0056b3; color: #004085; }
+        .tip-red { background: #f8d7da; border-color: #dc3545; color: #721c24; }
+        .tip-title { font-weight: bold; text-transform: uppercase; margin-bottom: 5px; display: block;}
+        ul.theory-list { margin: 5px 0 10px 20px; padding: 0; }
+        ul.theory-list li { margin-bottom: 6px; }
+        @media (max-width: 900px) {
+            .control-panel { flex-direction: row; gap: 6px; padding: 6px !important; }
+            .font-controls { border-right: none; border-bottom: 1px solid #ccc; padding-bottom: 6px; margin-bottom: 2px; width: 100%; justify-content: center; margin-right: 0;}
+            .box { padding: 10px; }
+            body { padding: 2px; }
+            .theory-illu { flex: 1 1 100%; max-width: var(--illu-size); margin: 15px auto 0 auto; }
+            .theory-content { padding-right: 0; min-width: 100%; }
+            .tf-table { min-width: 100%; font-size: 0.9em; } 
+            .question { overflow-x: auto; -webkit-overflow-scrolling: touch; padding: 10px; } 
+        }
+    </style>
+</head>
+<body>
+ 
+    <div class="box control-panel">
+        <div class="font-controls">
+            <button class="font-btn" onclick="toggleFullScreen()" title="Bật/Tắt chế độ Toàn Màn Hình (F11)">📺 Toàn màn hình</button>
+            <button class="font-btn" onclick="toggleWidth()" title="Phóng to/Thu nhỏ khung viền trang web">↔️ Đổi khung</button>
+            <span style="margin: 0 5px; color: #ccc;">|</span>
+            <label>Cỡ chữ:</label>
+            <button class="font-btn" onclick="changeFontSize(-2)">A-</button>
+            <span id="font-size-display" style="font-weight: bold; width: 40px; text-align: center;">14pt</span>
+            <button class="font-btn" onclick="changeFontSize(2)">A+</button>
+            <span style="margin: 0 5px; color: #ccc;">|</span>
+            <label>Cỡ hình:</label>
+            <button class="font-btn" onclick="changeIlluSize(-30)">-</button>
+            <span id="illu-size-display" style="font-weight: bold; width: 48px; text-align: center;">270px</span>
+            <button class="font-btn" onclick="changeIlluSize(30)">+</button>
+        </div>
+        <label>Dạng 1 (4 PA): <input type="number" id="numType1" value="6" min="0" max="15"></label>
+        <label>Dạng 2 (Đ/S): <input type="number" id="numType2" value="4" min="0" max="15"></label>
+        <label>Dạng 3 (Ngắn): <input type="number" id="numType3" value="4" min="0" max="15"></label>
+        <button onclick="generateTest()">TẠO ĐỀ ÔN TẬP CHƯƠNG II NGẪU NHIÊN</button>
+    </div>
+ 
+    <div class="box theory-box">
+        <h1 style="margin-bottom: 5px;">BÀI TẬP CUỐI CHƯƠNG II: VECTƠ VÀ HỆ TRỤC TỌA ĐỘ TRONG KHÔNG GIAN</h1>
+        <div style="text-align: right; font-style: italic; color: var(--primary); font-weight: bold; border-bottom: 1px dashed #ccc; padding-bottom: 15px; margin-bottom: 15px;">
+            Giáo viên: NGUYỄN VĂN SÔ &nbsp;|&nbsp; SGK Toán 12 - Kết nối tri thức (Trang 73–74)
+        </div>
+
+        <!-- ================= PHÒNG THÍ NGHIỆM 3D CHUẨN SƯ PHẠM ================= -->
+        <div class="sim3d-wrapper">
+            <h3 style="margin-bottom: 6px; text-align: center; color: #004085;">🌐 MÔ HÌNH 3D CHUẨN SƯ PHẠM: ÔN TẬP BÀI TẬP CUỐI CHƯƠNG II (BÀI 2.25 – 2.42)</h3>
+            <p style="text-align: center; font-size: 0.88em; color: #555; margin-top: 0; margin-bottom: 12px;">
+                <i>💡 Kéo chuột xoay mô hình 3D sang mọi phía: hệ thống <b>tự động nhận diện mặt khuất để vẽ nét đứt cho các cạnh/đường trong khối</b> và <b>nét liền cho các cạnh nhìn thấy</b> chuẩn quy tắc vẽ hình SGK!</i>
+            </p>
+            <div class="sim3d-grid">
+                <div class="sim3d-stage">
+                    <canvas id="main3DCanvas" width="520" height="390"></canvas>
+                    <div id="main3DCaption" style="font-weight: bold; color: var(--primary); font-size: 0.92em; margin-top: 4px;">
+                        Bài 2.26 &amp; 2.37 SGK: Hình hộp $ABCD.A'B'C'D'$ với $M$ là trung điểm $CC'$, $G$ là trọng tâm $\triangle BDA'$ $\Rightarrow A, G, C'$ thẳng hàng
+                    </div>
+                    <div class="legend-bar">
+                        <span>━━━ <b>Nét liền:</b> Cạnh / Tia nhìn thấy</span>
+                        <span>╌╌╌ <b>Nét đứt:</b> Cạnh khuất / Đường trong khối / Đường gióng</span>
+                    </div>
+                </div>
+                <div class="sim3d-controls">
+                    <div>
+                        <div style="font-weight: bold; color: var(--primary); border-bottom: 1px solid #eee; padding-bottom: 5px; margin-bottom: 8px;">
+                            🧊 Chọn mô hình Bài tập cuối chương II:
+                        </div>
+                        <div class="mode-btn-group">
+                            <button class="mode-btn active" id="modeBtn0" onclick="setMainMode(0)">1. Hình hộp $ABCD.A'B'C'D'$ &amp; $A,G,C'$ (B.2.26, 2.37)</button>
+                            <button class="mode-btn" id="modeBtn1" onclick="setMainMode(1)">2. Tứ diện đều $ABCD$, trọng tâm $G$ (B.2.25, 2.28)</button>
+                            <button class="mode-btn" id="modeBtn2" onclick="setMainMode(2)">3. Hình chóp $S.ABCD$ đáy chữ nhật (Bài 2.35)</button>
+                            <button class="mode-btn" id="modeBtn3" onclick="setMainMode(3)">4. Chiếc đèn treo trần nhà (Bài 2.42 - H.2.53)</button>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div style="font-weight: bold; color: var(--primary); font-size: 0.9em;">🔄 Điều khiển góc nhìn 3D:</div>
+                        <div class="view-btn-group">
+                            <button class="view-btn toggle-rot" id="btnMainAutoRot" onclick="toggleMainAutoRotate()">▶️ Bật tự động xoay 360°</button>
+                            <button class="view-btn" onclick="resetMainStandardView()">📐 Góc chuẩn SGK</button>
+                            <button class="view-btn" onclick="setMainView(0.45, 0.35)">↗️ Xoay góc phải</button>
+                            <button class="view-btn" onclick="setMainView(-2.2, 0.35)">↙️ Xoay mặt sau</button>
+                            <button class="view-btn" onclick="setMainView(-0.65, 1.35)">⬇️ Nhìn từ đỉnh xuống</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+ 
+        <!-- ================= MỤC 1: VECTƠ TRONG KHÔNG GIAN (HÌNH HỘP, TỨ DIỆN, HÌNH CHÓP) ================= -->
+        <div class="theory-section">
+            <div class="theory-content">
+                <h3>1. Tổng Hợp Phép Toán Vectơ Trong Không Gian (Bài 2.25–2.28, 2.35–2.37)</h3>
+                <ul class="theory-list">
+                    <li><b>Quy tắc hình hộp:</b> Với hình hộp $ABCD.A'B'C'D'$, ta có $\overrightarrow{AB} + \overrightarrow{AD} + \overrightarrow{AA'} = \overrightarrow{AC'}$.</li>
+                    <li><b>Hệ thức trọng tâm tam giác:</b> Nếu $G$ là trọng tâm $\triangle BCD$ thì $\overrightarrow{GB} + \overrightarrow{GC} + \overrightarrow{GD} = \vec{0}$ và với mọi điểm $A$:
+                        $$\overrightarrow{AB} + \overrightarrow{AC} + \overrightarrow{AD} = 3\overrightarrow{AG}$$
+                    </li>
+                    <li><b>Tích vô hướng hình học:</b> $\vec{a}\cdot\vec{b} = |\vec{a}|\cdot|\vec{b}|\cdot\cos(\vec{a}, \vec{b})$.</li>
+                </ul>
+
+                <div class="tip-box tip-green">
+                    <span class="tip-title">💡 Hướng dẫn nhanh các bài tiêu biểu SGK:</span>
+                    • <b>Bài 2.26:</b> $M$ là trung điểm $CC'$ $\Rightarrow \overrightarrow{AM} = \overrightarrow{AC} + \overrightarrow{CM} = \overrightarrow{AB} + \overrightarrow{AD} + \dfrac{1}{2}\overrightarrow{AA'}$.<br>
+                    • <b>Bài 2.28:</b> Tứ diện đều $ABCD$ cạnh $a$, $M$ là trung điểm $CD$: $\overrightarrow{AM} = \dfrac{1}{2}(\overrightarrow{AC} + \overrightarrow{AD})$ $\Rightarrow \overrightarrow{AB}\cdot\overrightarrow{AM} = \dfrac{1}{2}\left(a\cdot a\cdot\cos 60^\circ + a\cdot a\cdot\cos 60^\circ\right) = \dfrac{a^2}{2}$.<br>
+                    • <b>Bài 2.37:</b> $G$ là trọng tâm $\triangle BDA'$ $\Rightarrow \overrightarrow{AG} = \dfrac{1}{3}(\overrightarrow{AB} + \overrightarrow{AD} + \overrightarrow{AA'}) = \dfrac{1}{3}\overrightarrow{AC'}$ $\Rightarrow A, G, C'$ thẳng hàng.
+                </div>
+            </div>
+            <div class="theory-illu">
+                <canvas id="canvasT1" width="270" height="270"></canvas>
+                <div class="mini-3d-bar">
+                    <button class="mini-btn" id="btnRotT1" onclick="toggleMiniRot(0, 'btnRotT1')">▶️ Tự xoay</button>
+                    <button class="mini-btn" onclick="resetMiniView(0)">📐 Góc chuẩn SGK</button>
+                </div>
+                <span>Bài 2.26 &amp; 2.37: Hình hộp $ABCD.A'B'C'D'$, trung điểm $M$ của $CC'$ và trọng tâm $G$ của $\triangle BDA'$</span>
+            </div>
+        </div>
+
+        <!-- ================= MỤC 2: TỨ DIỆN & HÌNH CHÓP (BIỂU DIỄN VECTƠ) ================= -->
+        <div class="theory-section">
+            <div class="theory-content">
+                <h3>2. Chứng Minh Đẳng Thức &amp; Biểu Diễn Vectơ (Bài 2.25, 2.35, 2.36)</h3>
+                <ul class="theory-list">
+                    <li><b>Bài 2.35 (Hình chóp $S.ABCD$ đáy chữ nhật):</b> Gọi $O$ là tâm hình chữ nhật $ABCD$. Vì $O$ là trung điểm của cả $AC$ và $BD$ nên:
+                        $$\overrightarrow{SA} + \overrightarrow{SC} = 2\overrightarrow{SO} = \overrightarrow{SB} + \overrightarrow{SD}$$
+                    </li>
+                    <li><b>Bài 2.36 (Tứ diện $ABCD$):</b> Từ $\overrightarrow{MB} + 2\overrightarrow{MA} = \vec{0} \Rightarrow \overrightarrow{AM} = \dfrac{1}{3}\overrightarrow{AB}$ và $\overrightarrow{NC} = 2\overrightarrow{DN} \Rightarrow \overrightarrow{DN} = \dfrac{1}{3}\overrightarrow{DC}$.
+                        Khi đó: $\overrightarrow{MN} = \dfrac{2}{3}\overrightarrow{AD} + \dfrac{1}{3}\overrightarrow{BC}$.
+                    </li>
+                </ul>
+
+                <div class="tip-box tip-yellow">
+                    <span class="tip-title">📌 Lưu ý bẫy trắc nghiệm (Bài 2.25 &amp; 2.27):</span>
+                    • Trong tứ diện $ABCD$ có $G$ là trọng tâm $\triangle BCD$: $\overrightarrow{BG}+\overrightarrow{CG}+\overrightarrow{DG}=\vec{0}$ (Đúng), nhưng $\overrightarrow{GA}+\overrightarrow{GB}+\overrightarrow{GC}+\overrightarrow{GD}=\vec{0}$ là <b>SAI</b> (vì $G$ không phải trọng tâm tứ diện).<br>
+                    • Trong hình hộp $ABCD.A'B'C'D'$: $\overrightarrow{AB}+\overrightarrow{CC'}=\overrightarrow{AB}+\overrightarrow{BB'}=\overrightarrow{AB'}$, không phải $\overrightarrow{AC'}$.
+                </div>
+            </div>
+            <div class="theory-illu">
+                <canvas id="canvasT2" width="270" height="270"></canvas>
+                <div class="mini-3d-bar">
+                    <button class="mini-btn" id="btnRotT2" onclick="toggleMiniRot(1, 'btnRotT2')">▶️ Tự xoay</button>
+                    <button class="mini-btn" onclick="resetMiniView(1)">📐 Góc chuẩn SGK</button>
+                </div>
+                <span>Bài 2.25 &amp; 2.28: Tứ diện đều $ABCD$ cạnh $a$, trọng tâm $G$ của $\triangle BCD$ và trung điểm $M$ của $CD$</span>
+            </div>
+        </div>
+
+        <!-- ================= MỤC 3: HỆ TRỤC TỌA ĐỘ OXYZ & CÁC PHÉP TOÁN TỌA ĐỘ ================= -->
+        <div class="theory-section">
+            <div class="theory-content">
+                <h3>3. Hệ Trục Tọa Độ $Oxyz$ &amp; Biểu Thức Tọa Độ (Bài 2.29–2.34, 2.38–2.41)</h3>
+                <p>Trong không gian $Oxyz$, cho $\vec{a} = (x; y; z)$, $\vec{b} = (x'; y'; z')$:</p>
+                <ul class="theory-list">
+                    <li><b>Hình bình hành $ABCD$:</b> $\overrightarrow{AB} = \overrightarrow{DC} \Longleftrightarrow D = A + C - B$.<br>
+                        <i>(Bài 2.30: $A(-1;0;3), B(2;1;-1), C(3;2;2) \Rightarrow D(0; 1; 6)$.)</i>
+                    </li>
+                    <li><b>Tìm đỉnh $C$ biết trọng tâm $G$:</b> $C = 3G - A - B$.<br>
+                        <i>(Bài 2.31: $A(1;0;-1), B(0;-1;2), G(2;1;0) \Rightarrow C(5; 4; -1)$.)</i>
+                    </li>
+                    <li><b>Tích vô hướng &amp; Góc:</b> $\vec{a}\cdot\vec{b} = xx' + yy' + zz'$, $\cos(\vec{a}, \vec{b}) = \dfrac{\vec{a}\cdot\vec{b}}{|\vec{a}|\cdot|\vec{b}|}$.<br>
+                        <i>(Bài 2.33: $\vec{a}=(2;1;-2), \vec{b}=(0;-1;1) \Rightarrow \cos(\vec{a},\vec{b}) = -\dfrac{\sqrt{2}}{2} \Rightarrow 135^\circ$.)</i>
+                    </li>
+                </ul>
+
+                <div class="tip-box tip-blue">
+                    <span class="tip-title">🔍 Kỹ thuật tọa độ hóa &amp; tìm điểm đặc biệt (Bài 2.38, 2.39, 2.41):</span>
+                    • Điểm $M \in Oz \Rightarrow M(0; 0; z)$. Điều kiện $BM \perp AC \Leftrightarrow \overrightarrow{BM}\cdot\overrightarrow{AC} = 0$.<br>
+                    • Điểm $N \in (Oxy) \Rightarrow N(x; y; 0)$. Điều kiện $A, B, N$ thẳng hàng $\Leftrightarrow \overrightarrow{AN} = k\overrightarrow{AB}$.<br>
+                    • Hình hộp $OABC.O'A'B'C'$ (Bài 2.39): $B = A + C$, $A' = A + O'$, $C' = C + O'$, $B' = B + O'$.
+                </div>
+            </div>
+            <div class="theory-illu">
+                <canvas id="canvasT3" width="270" height="270"></canvas>
+                <div class="mini-3d-bar">
+                    <button class="mini-btn" id="btnRotT3" onclick="toggleMiniRot(2, 'btnRotT3')">▶️ Tự xoay</button>
+                    <button class="mini-btn" onclick="resetMiniView(2)">📐 Góc chuẩn SGK</button>
+                </div>
+                <span>Bài 2.35: Hình chóp $S.ABCD$ đáy chữ nhật tâm $O$: $\overrightarrow{SA}+\overrightarrow{SC}=\overrightarrow{SB}+\overrightarrow{SD}$</span>
+            </div>
+        </div>
+
+        <!-- ================= MỤC 4: VẬN DỤNG THỰC TIỄN (BÀI 2.42 - HÌNH 2.53) ================= -->
+        <div class="theory-section">
+            <div class="theory-content">
+                <h3>4. Vận Dụng Thực Tiễn: Bài Toán Chiếc Đèn Treo Trần (Bài 2.42 - Hình 2.53)</h3>
+                <div class="tip-box tip-yellow">
+                    <span class="tip-title">💡 Đề bài (SGK trang 74):</span>
+                    Một chiếc đèn được treo cách trần nhà $0,5\text{ m}$, cách hai bức tường vuông góc lần lượt là $1,2\text{ m}$ và $1,6\text{ m}$. Người ta di chuyển chiếc đèn đến vị trí mới cách trần nhà $0,4\text{ m}$, cách hai tường đều là $1,5\text{ m}$.
+                </div>
+
+                <div class="tip-box tip-green" style="margin-bottom: 0;">
+                    <span class="tip-title">✅ Lời giải chuẩn:</span>
+                    • <b>Chọn hệ trục $Oxyz$:</b> Gốc $O$ tại góc giao của trần nhà và hai bức tường; tia $Ox, Oy$ dọc theo hai giao tuyến của trần nhà với hai bức tường; tia $Oz$ thẳng đứng hướng xuống dưới (đơn vị: $\text{m}$).<br>
+                    • Tọa độ chiếc đèn lúc đầu: $A(1,2;\; 1,6;\; 0,5)$.<br>
+                    • Tọa độ chiếc đèn lúc sau: $B(1,5;\; 1,5;\; 0,4)$.<br>
+                    • Khoảng cách giữa vị trí mới và vị trí ban đầu:
+                    $$AB = \sqrt{(1,5 - 1,2)^2 + (1,5 - 1,6)^2 + (0,4 - 0,5)^2} = \sqrt{0,09 + 0,01 + 0,01} = \sqrt{0,11} \approx 0,3\text{ m}$$
+                </div>
+            </div>
+            <div class="theory-illu">
+                <canvas id="canvasT4" width="270" height="270"></canvas>
+                <div class="mini-3d-bar">
+                    <button class="mini-btn" id="btnRotT4" onclick="toggleMiniRot(3, 'btnRotT4')">▶️ Tự xoay</button>
+                    <button class="mini-btn" onclick="resetMiniView(3)">📐 Góc chuẩn SGK</button>
+                </div>
+                <span>Hình 2.53 SGK (Bài 2.42): Chiếc đèn treo trần $A(1,2; 1,6; 0,5)$ di chuyển đến $B(1,5; 1,5; 0,4)$</span>
+            </div>
+        </div>
+ 
+    </div>
+ 
+    <div id="output" class="box" style="display: none;">
+        <h2 style="text-align: center; margin-bottom: 15px;">ĐỀ KIỂM TRA ÔN TẬP CUỐI CHƯƠNG II - TOÁN 12</h2>
+        <div class="scroll-area" id="test-content"></div>
+        <div style="text-align: center; margin-top: 20px;">
+            <button class="submit-btn" onclick="checkAnswers()" id="submitBtn" style="display:none;">NỘP BÀI &amp; CHẤM ĐIỂM</button>
+        </div>
+        <h3 id="score-display" style="text-align: center; color: #0056b3; margin-top: 15px;"></h3>
+        <div id="advice-display" class="advice-box"></div>
+    </div>
+ 
+    <script>
+        // ================= HỆ THỐNG ĐỒ HỌA 3D SƯ PHẠM (DYNAMIC HIDDEN-LINE REMOVAL) =================
+        function transformPoint3D(pt, yaw, pitch, scale, cx, cy) {
+            let cosY = Math.cos(yaw), sinY = Math.sin(yaw);
+            let cosP = Math.cos(pitch), sinP = Math.sin(pitch);
+
+            let x1 = -pt.x * sinY + pt.y * cosY;
+            let y1 = -pt.x * cosY - pt.y * sinY;
+            let z1 = pt.z;
+
+            let screenYUp = z1 * cosP + y1 * sinP;
+            let depth = -y1 * cosP + z1 * sinP;
+
+            return {
+                x: cx + x1 * scale,
+                y: cy - screenYUp * scale,
+                depth: depth,
+                wx: pt.x, wy: pt.y, wz: pt.z
+            };
+        }
+
+        function isFaceFront(projVerts, faceIndices) {
+            let p0 = projVerts[faceIndices[0]];
+            let p1 = projVerts[faceIndices[1]];
+            let p2 = projVerts[faceIndices[2]];
+            let crossZ = (p1.x - p0.x) * (p2.y - p0.y) - (p1.y - p0.y) * (p2.x - p0.x);
+            return crossZ < 0;
+        }
+
+        function drawPedagogicalEdge(ctx, p1, p2, visible, color = "#222", width = 1.6) {
+            ctx.save();
+            ctx.beginPath();
+            ctx.strokeStyle = color;
+            ctx.lineWidth = visible ? width : Math.max(1.2, width - 0.3);
+            if (!visible) {
+                ctx.setLineDash([6, 4]);
+            }
+            ctx.moveTo(p1.x, p1.y);
+            ctx.lineTo(p2.x, p2.y);
+            ctx.stroke();
+            ctx.restore();
+        }
+
+        function drawPedagogicalVector(ctx, p1, p2, visible, color, width = 2.5, headLen = 9) {
+            ctx.save();
+            ctx.beginPath();
+            ctx.strokeStyle = color;
+            ctx.fillStyle = color;
+            ctx.lineWidth = width;
+            if (!visible) {
+                ctx.setLineDash([6, 4]);
+            }
+            ctx.moveTo(p1.x, p1.y);
+            ctx.lineTo(p2.x, p2.y);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            let angle = Math.atan2(p2.y - p1.y, p2.x - p1.x);
+            ctx.beginPath();
+            ctx.moveTo(p2.x, p2.y);
+            ctx.lineTo(p2.x - headLen * Math.cos(angle - Math.PI / 6), p2.y - headLen * Math.sin(angle - Math.PI / 6));
+            ctx.lineTo(p2.x - headLen * Math.cos(angle + Math.PI / 6), p2.y - headLen * Math.sin(angle + Math.PI / 6));
+            ctx.closePath();
+            ctx.fill();
+            ctx.restore();
+        }
+
+        function drawVertexLabel(ctx, p, label, color = "#111", dx = 6, dy = -6, radius = 3.2) {
+            ctx.save();
+            ctx.beginPath();
+            ctx.fillStyle = color;
+            ctx.arc(p.x, p.y, radius, 0, Math.PI * 2);
+            ctx.fill();
+            if (label) {
+                ctx.font = "bold 12px 'Segoe UI', sans-serif";
+                ctx.fillStyle = color;
+                ctx.fillText(label, p.x + dx, p.y + dy);
+            }
+            ctx.restore();
+        }
+
+        function computeFaceVisibility(rawVerts, projVerts, faces) {
+            let cx = 0, cy = 0, cz = 0;
+            rawVerts.forEach(v => { cx += v.x; cy += v.y; cz += v.z; });
+            cx /= rawVerts.length; cy /= rawVerts.length; cz /= rawVerts.length;
+
+            return faces.map(f => {
+                let v0 = rawVerts[f[0]], v1 = rawVerts[f[1]], v2 = rawVerts[f[2]];
+                let ux = v1.x - v0.x, uy = v1.y - v0.y, uz = v1.z - v0.z;
+                let vx = v2.x - v0.x, vy = v2.y - v0.y, vz = v2.z - v0.z;
+                let nx = uy * vz - uz * vy;
+                let ny = uz * vx - ux * vz;
+                let nz = ux * vy - uy * vx;
+                let ox = v0.x - cx, oy = v0.y - cy, oz = v0.z - cz;
+                let dotOut = nx * ox + ny * oy + nz * oz;
+                let ordered = dotOut >= 0 ? f : [f[0], f[2], f[1]];
+                return isFaceFront(projVerts, ordered);
+            });
+        }
+
+        // Vẽ 4 mô hình chuẩn SGK Bài tập cuối chương II với nét đứt/nét liền tự động
+        function drawPedagogicalScene(ctx, mode, yaw, pitch, scale, cx, cy) {
+            let P = (pt) => transformPoint3D(pt, yaw, pitch, scale, cx, cy);
+
+            if (mode === 0) {
+                // MODE 0: Hình hộp ABCD.A'B'C'D' (Bài 2.26 & 2.37)
+                let lx = 2.0, ly = 2.6, lz = 2.0;
+                let shX = -1.0, shY = -1.3, shZ = -1.0;
+                let R = (x, y, z) => ({ x: x + shX, y: y + shY, z: z + shZ });
+
+                let raw = [
+                    R(0, 0, 0),    // 0: A
+                    R(lx, 0, 0),   // 1: B
+                    R(lx, ly, 0),  // 2: C
+                    R(0, ly, 0),   // 3: D
+                    R(0, 0, lz),   // 4: A'
+                    R(lx, 0, lz),  // 5: B'
+                    R(lx, ly, lz), // 6: C'
+                    R(0, ly, lz)   // 7: D'
+                ];
+                let proj = raw.map(P);
+
+                let faces = [
+                    [0, 1, 2, 3], // 0: ABCD
+                    [4, 5, 6, 7], // 1: A'B'C'D'
+                    [0, 1, 5, 4], // 2: ABB'A'
+                    [3, 2, 6, 7], // 3: DCC'D'
+                    [0, 3, 7, 4], // 4: ADD'A'
+                    [1, 2, 6, 5]  // 5: BCC'B'
+                ];
+                let fVis = computeFaceVisibility(raw, proj, faces);
+
+                faces.forEach((f, idx) => {
+                    if (fVis[idx]) {
+                        ctx.save();
+                        ctx.beginPath();
+                        ctx.moveTo(proj[f[0]].x, proj[f[0]].y);
+                        for (let k = 1; k < f.length; k++) ctx.lineTo(proj[f[k]].x, proj[f[k]].y);
+                        ctx.closePath();
+                        ctx.fillStyle = "rgba(235, 245, 255, 0.25)";
+                        ctx.fill();
+                        ctx.restore();
+                    }
+                });
+
+                let edges = [
+                    { u: 0, v: 1, f: [0, 2] }, { u: 1, v: 2, f: [0, 5] },
+                    { u: 2, v: 3, f: [0, 3] }, { u: 3, v: 0, f: [0, 4] },
+                    { u: 4, v: 5, f: [1, 2] }, { u: 5, v: 6, f: [1, 5] },
+                    { u: 6, v: 7, f: [1, 3] }, { u: 7, v: 4, f: [1, 4] },
+                    { u: 0, v: 4, f: [2, 4] }, { u: 1, v: 5, f: [2, 5] },
+                    { u: 2, v: 6, f: [3, 5] }, { u: 3, v: 7, f: [3, 4] }
+                ];
+                edges.forEach(e => {
+                    let vis = fVis[e.f[0]] || fVis[e.f[1]];
+                    if (!vis) drawPedagogicalEdge(ctx, proj[e.u], proj[e.v], false, "#444", 1.5);
+                });
+                edges.forEach(e => {
+                    let vis = fVis[e.f[0]] || fVis[e.f[1]];
+                    if (vis) drawPedagogicalEdge(ctx, proj[e.u], proj[e.v], true, "#111", 1.7);
+                });
+
+                // Tam giác BDA' và trọng tâm G + đường chéo AC'
+                drawPedagogicalEdge(ctx, proj[1], proj[3], false, "#28a745", 1.4);
+                drawPedagogicalEdge(ctx, proj[1], proj[4], false, "#28a745", 1.4);
+                drawPedagogicalEdge(ctx, proj[3], proj[4], false, "#28a745", 1.4);
+                drawPedagogicalVector(ctx, proj[0], proj[6], false, "#0056b3", 2.3, 9);
+
+                let pG = P(R(lx / 3, ly / 3, lz / 3));
+                let pM = P(R(lx, ly, lz / 2));
+                drawPedagogicalVector(ctx, proj[0], pM, false, "#dc3545", 2.0, 8);
+
+                drawVertexLabel(ctx, proj[0], "A", "#0056b3", -15, -4);
+                drawVertexLabel(ctx, proj[1], "B", "#111", -14, 12);
+                drawVertexLabel(ctx, proj[2], "C", "#111", 6, 12);
+                drawVertexLabel(ctx, proj[3], "D", "#111", 6, -4);
+                drawVertexLabel(ctx, proj[4], "A'", "#111", -16, -6);
+                drawVertexLabel(ctx, proj[5], "B'", "#111", -16, 6);
+                drawVertexLabel(ctx, proj[6], "C'", "#0056b3", 6, -6);
+                drawVertexLabel(ctx, proj[7], "D'", "#111", 6, -8);
+                drawVertexLabel(ctx, pG, "G", "#28a745", -14, -6, 4.2);
+                drawVertexLabel(ctx, pM, "M", "#dc3545", 7, 4, 4.2);
+
+            } else if (mode === 1) {
+                // MODE 1: Tứ diện đều ABCD, trọng tâm G của BCD, trung điểm M của CD (Bài 2.25, 2.28)
+                let raw = [
+                    { x: 0, y: 0, z: 1.7 },          // 0: A (đỉnh)
+                    { x: 1.6, y: -0.9, z: -0.9 },    // 1: B
+                    { x: -1.4, y: -1.1, z: -0.9 },   // 2: C
+                    { x: -0.2, y: 1.7, z: -0.9 }     // 3: D
+                ];
+                let proj = raw.map(P);
+                let faces = [
+                    [1, 2, 3], // 0: BCD
+                    [0, 1, 2], // 1: ABC
+                    [0, 2, 3], // 2: ACD
+                    [0, 3, 1]  // 3: ADB
+                ];
+                let fVis = computeFaceVisibility(raw, proj, faces);
+
+                faces.forEach((f, idx) => {
+                    if (fVis[idx]) {
+                        ctx.save();
+                        ctx.beginPath();
+                        ctx.moveTo(proj[f[0]].x, proj[f[0]].y);
+                        for (let k = 1; k < f.length; k++) ctx.lineTo(proj[f[k]].x, proj[f[k]].y);
+                        ctx.closePath();
+                        ctx.fillStyle = "rgba(235, 245, 255, 0.28)";
+                        ctx.fill();
+                        ctx.restore();
+                    }
+                });
+
+                let edges = [
+                    { u: 1, v: 2, f: [0, 1] }, { u: 2, v: 3, f: [0, 2] }, { u: 3, v: 1, f: [0, 3] },
+                    { u: 0, v: 1, f: [1, 3] }, { u: 0, v: 2, f: [1, 2] }, { u: 0, v: 3, f: [2, 3] }
+                ];
+                edges.forEach(e => {
+                    let vis = fVis[e.f[0]] || fVis[e.f[1]];
+                    if (!vis) drawPedagogicalEdge(ctx, proj[e.u], proj[e.v], false, "#444", 1.5);
+                });
+                edges.forEach(e => {
+                    let vis = fVis[e.f[0]] || fVis[e.f[1]];
+                    if (vis) drawPedagogicalEdge(ctx, proj[e.u], proj[e.v], true, "#111", 1.8);
+                });
+
+                // Trung điểm M của CD và trọng tâm G của BCD
+                let rawM = { x: (raw[2].x + raw[3].x) / 2, y: (raw[2].y + raw[3].y) / 2, z: (raw[2].z + raw[3].z) / 2 };
+                let rawG = { x: (raw[1].x + raw[2].x + raw[3].x) / 3, y: (raw[1].y + raw[2].y + raw[3].y) / 3, z: -0.9 };
+                let pM = P(rawM), pG = P(rawG);
+
+                drawPedagogicalEdge(ctx, proj[1], pM, false, "#6c757d", 1.3);
+                drawPedagogicalVector(ctx, proj[0], pG, false, "#28a745", 2.3, 8);
+                drawPedagogicalVector(ctx, proj[0], pM, fVis[2], "#dc3545", 2.2, 8);
+
+                drawVertexLabel(ctx, proj[0], "A", "#0056b3", -4, -10);
+                drawVertexLabel(ctx, proj[1], "B", "#111", -14, 12);
+                drawVertexLabel(ctx, proj[2], "C", "#111", -16, -2);
+                drawVertexLabel(ctx, proj[3], "D", "#111", 8, 6);
+                drawVertexLabel(ctx, pM, "M", "#dc3545", 8, -4, 4.0);
+                drawVertexLabel(ctx, pG, "G", "#28a745", -14, 12, 4.2);
+
+            } else if (mode === 2) {
+                // MODE 2: Hình chóp S.ABCD đáy chữ nhật tâm O (Bài 2.35)
+                let shX = -1.1, shY = -1.4, shZ = -0.8;
+                let R = (x, y, z) => ({ x: x + shX, y: y + shY, z: z + shZ });
+                let raw = [
+                    R(0, 0, 0),       // 0: A
+                    R(2.2, 0, 0),     // 1: B
+                    R(2.2, 2.8, 0),   // 2: C
+                    R(0, 2.8, 0),     // 3: D
+                    R(0.7, 1.1, 2.5)  // 4: S
+                ];
+                let proj = raw.map(P);
+                let faces = [
+                    [0, 1, 2, 3], [4, 0, 1], [4, 1, 2], [4, 2, 3], [4, 3, 0]
+                ];
+                let fVis = computeFaceVisibility(raw, proj, faces);
+
+                faces.forEach((f, idx) => {
+                    if (fVis[idx]) {
+                        ctx.save();
+                        ctx.beginPath();
+                        ctx.moveTo(proj[f[0]].x, proj[f[0]].y);
+                        for (let k = 1; k < f.length; k++) ctx.lineTo(proj[f[k]].x, proj[f[k]].y);
+                        ctx.closePath();
+                        ctx.fillStyle = "rgba(235, 245, 255, 0.28)";
+                        ctx.fill();
+                        ctx.restore();
+                    }
+                });
+
+                let edges = [
+                    { u: 0, v: 1, f: [0, 1] }, { u: 1, v: 2, f: [0, 2] },
+                    { u: 2, v: 3, f: [0, 3] }, { u: 3, v: 0, f: [0, 4] },
+                    { u: 4, v: 0, f: [1, 4] }, { u: 4, v: 1, f: [1, 2] },
+                    { u: 4, v: 2, f: [2, 3] }, { u: 4, v: 3, f: [3, 4] }
+                ];
+                edges.forEach(e => {
+                    let vis = fVis[e.f[0]] || fVis[e.f[1]];
+                    if (!vis) drawPedagogicalEdge(ctx, proj[e.u], proj[e.v], false, "#444", 1.5);
+                });
+                edges.forEach(e => {
+                    let vis = fVis[e.f[0]] || fVis[e.f[1]];
+                    if (vis) drawPedagogicalEdge(ctx, proj[e.u], proj[e.v], true, "#111", 1.7);
+                });
+
+                // Hai đường chéo đáy cắt tại O và vectơ SO
+                let pO = P(R(1.1, 1.4, 0));
+                drawPedagogicalEdge(ctx, proj[0], proj[2], false, "#6c757d", 1.3);
+                drawPedagogicalEdge(ctx, proj[1], proj[3], false, "#6c757d", 1.3);
+                drawPedagogicalVector(ctx, proj[4], pO, false, "#dc3545", 2.5, 9);
+
+                drawVertexLabel(ctx, proj[0], "A", "#111", -14, -4);
+                drawVertexLabel(ctx, proj[1], "B", "#111", -14, 12);
+                drawVertexLabel(ctx, proj[2], "C", "#111", 6, 12);
+                drawVertexLabel(ctx, proj[3], "D", "#111", 6, -4);
+                drawVertexLabel(ctx, proj[4], "S", "#0056b3", -4, -10);
+                drawVertexLabel(ctx, pO, "O", "#dc3545", 6, 10, 4.0);
+
+            } else if (mode === 3) {
+                // MODE 3: Bài 2.42 - Hình 2.53 SGK: Chiếc đèn treo trần A(1.2; 1.6; 0.5) -> B(1.5; 1.5; 0.4)
+                // Đặt trần nhà ở trên (z = 0), trục Oz hướng xuống (trong hệ vẽ z_draw = -z)
+                let shX = -1.0, shY = -1.1, shZ = 1.0;
+                let R = (x, y, zDown) => ({ x: x + shX, y: y + shY, z: shZ - zDown });
+
+                let pO = P(R(0, 0, 0));
+                let pX = P(R(2.6, 0, 0)), pY = P(R(0, 2.8, 0)), pZ = P(R(0, 0, 2.0));
+
+                // Vẽ trần nhà (mặt phẳng Oxy)
+                ctx.save();
+                ctx.fillStyle = "rgba(255, 243, 205, 0.45)";
+                let c1 = P(R(0, 0, 0)), c2 = P(R(2.2, 0, 0)), c3 = P(R(2.2, 2.4, 0)), c4 = P(R(0, 2.4, 0));
+                ctx.beginPath();
+                ctx.moveTo(c1.x, c1.y); ctx.lineTo(c2.x, c2.y); ctx.lineTo(c3.x, c3.y); ctx.lineTo(c4.x, c4.y);
+                ctx.closePath(); ctx.fill();
+                ctx.strokeStyle = "#adb5bd"; ctx.lineWidth = 1; ctx.stroke();
+                ctx.restore();
+
+                // Trục Ox, Oy, Oz (hướng xuống)
+                drawPedagogicalVector(ctx, pO, pX, true, "#0056b3", 2.0, 8);
+                drawPedagogicalVector(ctx, pO, pY, true, "#0056b3", 2.0, 8);
+                drawPedagogicalVector(ctx, pO, pZ, true, "#0056b3", 2.0, 8);
+
+                ctx.save();
+                ctx.font = "italic bold 13px 'Segoe UI', sans-serif";
+                ctx.fillStyle = "#0056b3";
+                ctx.fillText("x", pX.x - 14, pX.y + 14);
+                ctx.fillText("y", pY.x + 6, pY.y + 10);
+                ctx.fillText("z (xuống)", pZ.x + 6, pZ.y + 8);
+                ctx.restore();
+
+                // Đèn ban đầu A(1.2; 1.6; 0.5) - phóng nhẹ zDown để trực quan
+                let pA = P(R(1.2, 1.6, 0.9));
+                let pA_ceil = P(R(1.2, 1.6, 0));
+                let pA_w1 = P(R(1.2, 0, 0.9)), pA_w2 = P(R(0, 1.6, 0.9));
+                drawPedagogicalEdge(ctx, pA_ceil, pA, true, "#dc3545", 2.2); // dây treo
+                drawPedagogicalEdge(ctx, pA, pA_w1, false, "#dc3545", 1.3);
+                drawPedagogicalEdge(ctx, pA, pA_w2, false, "#dc3545", 1.3);
+
+                // Đèn mới B(1.5; 1.5; 0.4)
+                let pB = P(R(1.5, 1.5, 0.72));
+                let pB_ceil = P(R(1.5, 1.5, 0));
+                drawPedagogicalEdge(ctx, pB_ceil, pB, false, "#28a745", 1.8);
+                drawPedagogicalEdge(ctx, pA, pB, true, "#0056b3", 2.4);
+
+                drawVertexLabel(ctx, pO, "O", "#0056b3", -14, -4);
+                drawVertexLabel(ctx, pA, "A(1,2;1,6;0,5)", "#dc3545", -42, 16, 5.2);
+                drawVertexLabel(ctx, pB, "B(1,5;1,5;0,4)", "#28a745", 8, 4, 4.8);
+            }
+        }
+
+        // --- ĐIỀU KHIỂN MÔ HÌNH TRUNG TÂM ---
+        const standardAngles = [
+            { yaw: -0.52, pitch: 0.36 }, // Mode 0: Hình hộp
+            { yaw: -0.45, pitch: 0.30 }, // Mode 1: Tứ diện đều
+            { yaw: -0.52, pitch: 0.36 }, // Mode 2: Hình chóp S.ABCD
+            { yaw: -0.55, pitch: 0.25 }  // Mode 3: Đèn treo trần
+        ];
+
+        let mainSim = {
+            mode: 0,
+            yaw: standardAngles[0].yaw,
+            pitch: standardAngles[0].pitch,
+            autoRotate: false,
+            dragging: false,
+            lastX: 0,
+            lastY: 0
+        };
+
+        const modeCaptions = [
+            "Bài 2.26 &amp; 2.37 SGK: Hình hộp $ABCD.A'B'C'D'$ với $M$ là trung điểm $CC'$, $G$ là trọng tâm $\\triangle BDA'$ $\\Rightarrow A, G, C'$ thẳng hàng",
+            "Bài 2.25 &amp; 2.28 SGK: Tứ diện đều $ABCD$ cạnh $a$, trọng tâm $G$ của $\\triangle BCD$, trung điểm $M$ của $CD$ $\\Rightarrow \\overrightarrow{AB}\\cdot\\overrightarrow{AM} = \\dfrac{a^2}{2}$",
+            "Bài 2.35 SGK: Hình chóp $S.ABCD$ đáy hình chữ nhật tâm $O$ $\\Rightarrow \\overrightarrow{SA} + \\overrightarrow{SC} = 2\\overrightarrow{SO} = \\overrightarrow{SB} + \\overrightarrow{SD}$",
+            "Bài 2.42 (Hình 2.53 SGK): Chiếc đèn treo trần di chuyển từ $A(1,2; 1,6; 0,5)$ đến $B(1,5; 1,5; 0,4)$ $\\Rightarrow AB = \\sqrt{0,11} \\approx 0,3\\text{ m}$"
+        ];
+
+        function setMainMode(m) {
+            mainSim.mode = m;
+            mainSim.yaw = standardAngles[m].yaw;
+            mainSim.pitch = standardAngles[m].pitch;
+            for (let i = 0; i < 4; i++) {
+                let btn = document.getElementById('modeBtn' + i);
+                if (i === m) btn.classList.add('active');
+                else btn.classList.remove('active');
+            }
+            let cap = document.getElementById('main3DCaption');
+            cap.innerHTML = modeCaptions[m];
+            if (window.MathJax && MathJax.typesetPromise) {
+                MathJax.typesetPromise([cap]).catch(()=>{});
+            }
+        }
+
+        function updateMainRotBtn() {
+            let btn = document.getElementById('btnMainAutoRot');
+            if (!btn) return;
+            if (mainSim.autoRotate) {
+                btn.innerHTML = "⏸️ Đang tự xoay 360° (Bấm để dừng)";
+                btn.classList.add('running');
+            } else {
+                btn.innerHTML = "▶️ Bật tự động xoay 360°";
+                btn.classList.remove('running');
+            }
+        }
+
+        function toggleMainAutoRotate() {
+            mainSim.autoRotate = !mainSim.autoRotate;
+            updateMainRotBtn();
+        }
+
+        function resetMainStandardView() {
+            mainSim.autoRotate = false;
+            updateMainRotBtn();
+            mainSim.yaw = standardAngles[mainSim.mode].yaw;
+            mainSim.pitch = standardAngles[mainSim.mode].pitch;
+        }
+
+        function setMainView(yaw, pitch) {
+            mainSim.autoRotate = false;
+            updateMainRotBtn();
+            mainSim.yaw = yaw;
+            mainSim.pitch = pitch;
+        }
+
+        // --- 4 MÔ HÌNH 3D MINI Ở 4 MỤC LÝ THUYẾT ---
+        let miniSims = [
+            { id: 'canvasT1', yaw: standardAngles[0].yaw, pitch: standardAngles[0].pitch, auto: false, dragging: false, lastX: 0, lastY: 0, sceneMode: 0 },
+            { id: 'canvasT2', yaw: standardAngles[1].yaw, pitch: standardAngles[1].pitch, auto: false, dragging: false, lastX: 0, lastY: 0, sceneMode: 1 },
+            { id: 'canvasT3', yaw: standardAngles[2].yaw, pitch: standardAngles[2].pitch, auto: false, dragging: false, lastX: 0, lastY: 0, sceneMode: 2 },
+            { id: 'canvasT4', yaw: standardAngles[3].yaw, pitch: standardAngles[3].pitch, auto: false, dragging: false, lastX: 0, lastY: 0, sceneMode: 3 }
+        ];
+
+        function toggleMiniRot(idx, btnId) {
+            miniSims[idx].auto = !miniSims[idx].auto;
+            let btn = document.getElementById(btnId);
+            if (miniSims[idx].auto) {
+                btn.classList.add('active');
+                btn.innerText = "⏸️ Dừng xoay";
+            } else {
+                btn.classList.remove('active');
+                btn.innerText = "▶️ Tự xoay";
+            }
+        }
+
+        function resetMiniView(idx) {
+            miniSims[idx].auto = false;
+            let btn = document.getElementById('btnRotT' + (idx + 1));
+            if (btn) {
+                btn.classList.remove('active');
+                btn.innerText = "▶️ Tự xoay";
+            }
+            let sm = miniSims[idx].sceneMode;
+            miniSims[idx].yaw = standardAngles[sm].yaw;
+            miniSims[idx].pitch = standardAngles[sm].pitch;
+        }
+
+        function bindDragRotate(canvas, stateObj, isMain = false, miniIdx = -1) {
+            const getPos = (e) => {
+                if (e.touches && e.touches.length > 0) return { x: e.touches[0].clientX, y: e.touches[0].clientY };
+                return { x: e.clientX, y: e.clientY };
+            };
+            const start = (e) => {
+                stateObj.dragging = true;
+                if (isMain) {
+                    stateObj.autoRotate = false;
+                    updateMainRotBtn();
+                } else {
+                    stateObj.auto = false;
+                    let btn = document.getElementById('btnRotT' + (miniIdx + 1));
+                    if (btn) { btn.classList.remove('active'); btn.innerText = "▶️ Tự xoay"; }
+                }
+                let pos = getPos(e);
+                stateObj.lastX = pos.x;
+                stateObj.lastY = pos.y;
+            };
+            const move = (e) => {
+                if (!stateObj.dragging) return;
+                if (e.cancelable) e.preventDefault();
+                let pos = getPos(e);
+                let dx = pos.x - stateObj.lastX;
+                let dy = pos.y - stateObj.lastY;
+                stateObj.yaw += dx * 0.012;
+                stateObj.pitch = Math.max(-1.45, Math.min(1.45, stateObj.pitch + dy * 0.012));
+                stateObj.lastX = pos.x;
+                stateObj.lastY = pos.y;
+            };
+            const end = () => { stateObj.dragging = false; };
+
+            canvas.addEventListener('mousedown', start);
+            window.addEventListener('mousemove', move);
+            window.addEventListener('mouseup', end);
+            canvas.addEventListener('touchstart', start, { passive: false });
+            canvas.addEventListener('touchmove', move, { passive: false });
+            canvas.addEventListener('touchend', end);
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            let mainC = document.getElementById('main3DCanvas');
+            if (mainC) bindDragRotate(mainC, mainSim, true);
+
+            miniSims.forEach((sim, idx) => {
+                let c = document.getElementById(sim.id);
+                if (c) bindDragRotate(c, sim, false, idx);
+            });
+
+            function animateLoop() {
+                let mainC = document.getElementById('main3DCanvas');
+                if (mainC) {
+                    if (mainSim.autoRotate && !mainSim.dragging) mainSim.yaw += 0.008;
+                    let ctx = mainC.getContext('2d');
+                    ctx.clearRect(0, 0, mainC.width, mainC.height);
+                    drawPedagogicalScene(ctx, mainSim.mode, mainSim.yaw, mainSim.pitch, 62, mainC.width / 2, mainC.height / 2 + 12);
+                }
+
+                miniSims.forEach(sim => {
+                    let c = document.getElementById(sim.id);
+                    if (c) {
+                        if (sim.auto && !sim.dragging) sim.yaw += 0.009;
+                        let ctx = c.getContext('2d');
+                        ctx.clearRect(0, 0, c.width, c.height);
+                        drawPedagogicalScene(ctx, sim.sceneMode, sim.yaw, sim.pitch, 40, c.width / 2 + 4, c.height / 2 + 10);
+                    }
+                });
+
+                requestAnimationFrame(animateLoop);
+            }
+            animateLoop();
+        });
+
+        // --- HỆ THỐNG ĐIỀU KHIỂN GIAO DIỆN ---
+        let currentFontSize = 14; let currentIlluSize = 270; let isExpanded = false;
+        function changeFontSize(delta) { currentFontSize += delta; if (currentFontSize < 10) currentFontSize = 10; if (currentFontSize > 32) currentFontSize = 32; document.documentElement.style.setProperty('--font-size', currentFontSize + 'pt'); document.getElementById('font-size-display').innerText = currentFontSize + 'pt'; }
+        function changeIlluSize(delta) { currentIlluSize += delta; if (currentIlluSize < 140) currentIlluSize = 140; if (currentIlluSize > 550) currentIlluSize = 550; document.documentElement.style.setProperty('--illu-size', currentIlluSize + 'px'); document.getElementById('illu-size-display').innerText = currentIlluSize + 'px'; }
+        function toggleWidth() { isExpanded = !isExpanded; document.body.style.maxWidth = isExpanded ? '100%' : '980px'; }
+        function toggleFullScreen() { if (!document.fullscreenElement) { document.documentElement.requestFullscreen().catch(err => { alert(err.message); }); } else { if (document.exitFullscreen) { document.exitFullscreen(); } } }
+ 
+        // --- BỘ NHỚ LÕI & HÀM BỔ TRỢ SINH ĐỀ ---
+        let questionCounter = 1;
+        function shuffle(array) { for (let i = array.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [array[i], array[j]] = [array[j], array[i]]; } return array; }
+        function randInt(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
+        function randNonZero(min, max) { let v = 0; while (v === 0) v = randInt(min, max); return v; }
+
+        // ================= SINH CÂU HỎI TRẮC NGHIỆM 4 ĐÁP ÁN (DẠNG 1 - BÁM SÁT BÀI 2.25 ĐẾN 2.34) =================
+        function genT1_Bai225_TuDien() {
+            let qText = `(Bài 2.25 SGK) Cho tứ diện $ABCD$. Gọi $G$ là trọng tâm của tam giác $BCD$. Khẳng định nào sau đây là <b>sai</b>?`;
+            let opts = shuffle([
+                { t: `$\\overrightarrow{GA} + \\overrightarrow{GB} + \\overrightarrow{GC} + \\overrightarrow{GD} = \\vec{0}$.`, v: true },
+                { t: `$\\overrightarrow{BG} + \\overrightarrow{CG} + \\overrightarrow{DG} = \\vec{0}$.`, v: false },
+                { t: `$\\overrightarrow{AB} + \\overrightarrow{AC} + \\overrightarrow{AD} = 3\\overrightarrow{AG}$.`, v: false },
+                { t: `$\\overrightarrow{BC} + \\overrightarrow{BD} = 3\\overrightarrow{BG}$.`, v: false }
+            ]);
+            let html = `<div class="question type1-q"><div><b>Câu ${questionCounter++}:</b> ${qText}</div><ul class="options">`;
+            let labels = ['A', 'B', 'C', 'D'];
+            opts.forEach((opt, idx) => { html += `<li><label><input type="radio" name="q1_${questionCounter}" value="${opt.v}"> <b>${labels[idx]}.</b> ${opt.t}</label></li>`; });
+            return html + `</ul></div>`;
+        }
+
+        function genT1_Bai226_HinhHop() {
+            let qText = `(Bài 2.26 SGK) Cho hình hộp $ABCD.A'B'C'D'$. Gọi $M$ là trung điểm của đoạn thẳng $CC'$. Vectơ $\\overrightarrow{AM}$ bằng:`;
+            let opts = shuffle([
+                { t: `$\\overrightarrow{AB} + \\overrightarrow{AD} + \\dfrac{1}{2}\\overrightarrow{AA'}$.`, v: true },
+                { t: `$\\overrightarrow{AB} + \\overrightarrow{AD} + \\overrightarrow{AA'}$.`, v: false },
+                { t: `$\\overrightarrow{AB} + \\dfrac{1}{2}\\overrightarrow{AD} + \\dfrac{1}{2}\\overrightarrow{AA'}$.`, v: false },
+                { t: `$\\dfrac{1}{2}\\overrightarrow{AB} + \\overrightarrow{AD} + \\overrightarrow{AA'}$.`, v: false }
+            ]);
+            let html = `<div class="question type1-q"><div><b>Câu ${questionCounter++}:</b> ${qText}</div><ul class="options">`;
+            let labels = ['A', 'B', 'C', 'D'];
+            opts.forEach((opt, idx) => { html += `<li><label><input type="radio" name="q1_${questionCounter}" value="${opt.v}"> <b>${labels[idx]}.</b> ${opt.t}</label></li>`; });
+            return html + `</ul></div>`;
+        }
+
+        function genT1_Bai228_TuDienDeu() {
+            let a = randInt(1, 3) * 2; // a = 2, 4, 6
+            let ansVal = (a * a) / 2;
+            let qText = `(Tương tự Bài 2.28 SGK) Cho tứ diện đều $ABCD$ có độ dài cạnh bằng $${a}$. Gọi $M$ là trung điểm của đoạn thẳng $CD$. Tích vô hướng $\\overrightarrow{AB} \\cdot \\overrightarrow{AM}$ bằng:`;
+            let opts = shuffle([
+                { t: `$${ansVal}$`, v: true },
+                { t: `$${ansVal / 2}$`, v: false },
+                { t: `$${a * a}$`, v: false },
+                { t: `$${ansVal + 2}$`, v: false }
+            ]);
+            let html = `<div class="question type1-q"><div><b>Câu ${questionCounter++}:</b> ${qText}</div><ul class="options">`;
+            let labels = ['A', 'B', 'C', 'D'];
+            opts.forEach((opt, idx) => { html += `<li><label><input type="radio" name="q1_${questionCounter}" value="${opt.v}"> <b>${labels[idx]}.</b> ${opt.t}</label></li>`; });
+            return html + `</ul></div>`;
+        }
+
+        function genT1_Bai230_HinhBinhHanh() {
+            let ax = randInt(-3, 3), ay = randInt(-3, 3), az = randInt(-3, 3);
+            let bx = randInt(-3, 3), by = randInt(-3, 3), bz = randInt(-3, 3);
+            let cx = randInt(-3, 3), cy = randInt(-3, 3), cz = randInt(-3, 3);
+            let dx = ax + cx - bx, dy = ay + cy - by, dz = az + cz - bz;
+            let qText = `(Tương tự Bài 2.30 SGK) Trong không gian $Oxyz$, cho hình bình hành $ABCD$ có $A(${ax}; ${ay}; ${az})$, $B(${bx}; ${by}; ${bz})$ và $C(${cx}; ${cy}; ${cz})$. Tọa độ của điểm $D$ là:`;
+            let ans = `$(${dx};\\; ${dy};\\; ${dz})$`;
+            let w1 = `$(${bx + cx - ax};\\; ${by + cy - ay};\\; ${bz + cz - az})$`;
+            let w2 = `$(${dx + 1};\\; ${dy};\\; ${dz - 1})$`;
+            let w3 = `$(${-dx};\\; ${-dy};\\; ${-dz})$`;
+            if (w1 === ans) w1 = `$(${dx};\\; ${dy + 2};\\; ${dz})$`;
+            if (w3 === ans) w3 = `$(${dx - 2};\\; ${dy};\\; ${dz + 1})$`;
+            let opts = shuffle([{t: ans, v: true}, {t: w1, v: false}, {t: w2, v: false}, {t: w3, v: false}]);
+            let html = `<div class="question type1-q"><div><b>Câu ${questionCounter++}:</b> ${qText}</div><ul class="options">`;
+            let labels = ['A', 'B', 'C', 'D'];
+            opts.forEach((opt, idx) => { html += `<li><label><input type="radio" name="q1_${questionCounter}" value="${opt.v}"> <b>${labels[idx]}.</b> ${opt.t}</label></li>`; });
+            return html + `</ul></div>`;
+        }
+
+        function genT1_Bai231_TrongTam() {
+            let ax = randInt(-2, 3), ay = randInt(-2, 3), az = randInt(-2, 3);
+            let bx = randInt(-2, 3), by = randInt(-2, 3), bz = randInt(-2, 3);
+            let gx = randInt(-2, 3), gy = randInt(-2, 3), gz = randInt(-2, 3);
+            let cx = 3 * gx - ax - bx, cy = 3 * gy - ay - by, cz = 3 * gz - az - bz;
+            let qText = `(Tương tự Bài 2.31 SGK) Trong không gian $Oxyz$, cho $A(${ax}; ${ay}; ${az})$, $B(${bx}; ${by}; ${bz})$ và $G(${gx}; ${gy}; ${gz})$. Biết tam giác $ABC$ có trọng tâm là $G$. Tọa độ của điểm $C$ là:`;
+            let ans = `$(${cx};\\; ${cy};\\; ${cz})$`;
+            let w1 = `$(${-cx};\\; ${-cy};\\; ${-cz})$`;
+            let w2 = `$(${cx + 1};\\; ${cy - 1};\\; ${cz})$`;
+            let w3 = `$(${gx - ax - bx};\\; ${gy - ay - by};\\; ${gz - az - bz})$`;
+            if (w1 === ans) w1 = `$(${cx};\\; ${cy + 2};\\; ${cz - 1})$`;
+            if (w3 === ans) w3 = `$(${cx - 2};\\; ${cy};\\; ${cz + 2})$`;
+            let opts = shuffle([{t: ans, v: true}, {t: w1, v: false}, {t: w2, v: false}, {t: w3, v: false}]);
+            let html = `<div class="question type1-q"><div><b>Câu ${questionCounter++}:</b> ${qText}</div><ul class="options">`;
+            let labels = ['A', 'B', 'C', 'D'];
+            opts.forEach((opt, idx) => { html += `<li><label><input type="radio" name="q1_${questionCounter}" value="${opt.v}"> <b>${labels[idx]}.</b> ${opt.t}</label></li>`; });
+            return html + `</ul></div>`;
+        }
+
+        function genT1_Bai233_234_GocVecto() {
+            let is233 = Math.random() > 0.5;
+            if (is233) {
+                let qText = `(Bài 2.33 SGK) Trong không gian $Oxyz$, cho $\\vec{a} = (2; 1; -2)$ và $\\vec{b} = (0; -1; 1)$. Góc giữa hai vectơ $\\vec{a}$ và $\\vec{b}$ bằng:`;
+                let opts = shuffle([
+                    { t: `$135^\\circ$`, v: true },
+                    { t: `$45^\\circ$`, v: false },
+                    { t: `$60^\\circ$`, v: false },
+                    { t: `$120^\\circ$`, v: false }
+                ]);
+                let html = `<div class="question type1-q"><div><b>Câu ${questionCounter++}:</b> ${qText}</div><ul class="options">`;
+                let labels = ['A', 'B', 'C', 'D'];
+                opts.forEach((opt, idx) => { html += `<li><label><input type="radio" name="q1_${questionCounter}" value="${opt.v}"> <b>${labels[idx]}.</b> ${opt.t}</label></li>`; });
+                return html + `</ul></div>`;
+            } else {
+                let qText = `(Bài 2.34 SGK) Trong không gian $Oxyz$, cho $\\vec{a} = (-2; 2; 2)$ và $\\vec{b} = (1; -1; -2)$. Côsin của góc giữa hai vectơ $\\vec{a}$ và $\\vec{b}$ bằng:`;
+                let opts = shuffle([
+                    { t: `$\\dfrac{-2\\sqrt{2}}{3}$`, v: true },
+                    { t: `$\\dfrac{2\\sqrt{2}}{3}$`, v: false },
+                    { t: `$\\dfrac{\\sqrt{2}}{3}$`, v: false },
+                    { t: `$\\dfrac{-\\sqrt{2}}{3}$`, v: false }
+                ]);
+                let html = `<div class="question type1-q"><div><b>Câu ${questionCounter++}:</b> ${qText}</div><ul class="options">`;
+                let labels = ['A', 'B', 'C', 'D'];
+                opts.forEach((opt, idx) => { html += `<li><label><input type="radio" name="q1_${questionCounter}" value="${opt.v}"> <b>${labels[idx]}.</b> ${opt.t}</label></li>`; });
+                return html + `</ul></div>`;
+            }
+        }
+
+        // ================= SINH CÂU HỎI TRẮC NGHIỆM ĐÚNG/SAI (DẠNG 2 - TỪ BÀI TỰ LUẬN 2.37, 2.38, 2.41, 2.42) =================
+        function genT2_Bai238_TamGiacOz() {
+            let html = `<div class="question type2-q"><div><b>Câu ${questionCounter++}:</b> (Bài 2.38 SGK) Trong không gian $Oxyz$, cho ba điểm $A(2; -1; 3)$, $B(1; 1; -1)$ và $C(-1; 0; 2)$. Xét tính đúng sai của các mệnh đề sau:</div>`;
+            html += `<div class="table-responsive"><table class="tf-table"><tbody>`;
+            let statements = [
+                { s: `Tọa độ trọng tâm của tam giác $ABC$ là $G\\left(\\dfrac{2}{3};\\; 0;\\; \\dfrac{4}{3}\\right)$.`, v: "true" },
+                { s: `Vectơ $\\overrightarrow{AC}$ có tọa độ là $(-3; 1; -1)$.`, v: "true" },
+                { s: `Điểm $M$ thuộc trục $Oz$ có dạng $M(0; 0; m)$ thì $\\overrightarrow{BM} = (-1; -1; m + 1)$.`, v: "true" },
+                { s: `Đường thẳng $BM$ vuông góc với đường thẳng $AC$ khi và chỉ khi $M(0; 0; 3)$.`, v: "false" } // -3(-1) + 1(-1) -1(m+1)=0 => 3-1-m-1=0 => m=1
+            ];
+            let labels = ['a', 'b', 'c', 'd'];
+            statements.forEach((stmt, i) => {
+                html += `<tr data-ans="${stmt.v}"><td><b>${labels[i]})</b> ${stmt.s}</td>
+                <td style="width: 100px;"><label><input type="radio" name="q2_${questionCounter}_${i}" value="true"> Đúng</label></td>
+                <td style="width: 100px;"><label><input type="radio" name="q2_${questionCounter}_${i}" value="false"> Sai</label></td>
+                <td style="width: 140px;"><span class="feedback"></span></td></tr>`;
+            });
+            return html + `</tbody></table></div></div>`;
+        }
+
+        function genT2_Bai239_HinhHopOxyz() {
+            let html = `<div class="question type2-q"><div><b>Câu ${questionCounter++}:</b> (Bài 2.39 SGK) Trong không gian $Oxyz$, cho hình hộp $OABC.O'A'B'C'$ có $A(2; 3; 1)$, $C(-1; 2; 3)$ và $O'(1; -2; 2)$. Xét tính đúng sai của các mệnh đề sau:</div>`;
+            html += `<div class="table-responsive"><table class="tf-table"><tbody>`;
+            let statements = [
+                { s: `Tọa độ của đỉnh $B$ là $(1; 5; 4)$.`, v: "true" },
+                { s: `Tọa độ của đỉnh $A'$ là $(3; 1; 3)$.`, v: "true" },
+                { s: `Tọa độ của đỉnh $C'$ là $(0; 0; 5)$.`, v: "true" },
+                { s: `Tọa độ của đỉnh $B'$ là $(2; 3; 5)$.`, v: "false" } // B' = B + O' = (2; 3; 6)
+            ];
+            let labels = ['a', 'b', 'c', 'd'];
+            statements.forEach((stmt, i) => {
+                html += `<tr data-ans="${stmt.v}"><td><b>${labels[i]})</b> ${stmt.s}</td>
+                <td style="width: 100px;"><label><input type="radio" name="q2_${questionCounter}_${i}" value="true"> Đúng</label></td>
+                <td style="width: 100px;"><label><input type="radio" name="q2_${questionCounter}_${i}" value="false"> Sai</label></td>
+                <td style="width: 140px;"><span class="feedback"></span></td></tr>`;
+            });
+            return html + `</tbody></table></div></div>`;
+        }
+
+        function genT2_Bai241_BaDiemThangHang() {
+            let html = `<div class="question type2-q"><div><b>Câu ${questionCounter++}:</b> (Bài 2.41 SGK) Trong không gian $Oxyz$, cho các điểm $A(4; 2; -1)$, $B(1; -1; 2)$ và $C(0; -2; 3)$. Xét tính đúng sai của các mệnh đề sau:</div>`;
+            html += `<div class="table-responsive"><table class="tf-table"><tbody>`;
+            let statements = [
+                { s: `Vectơ $\\overrightarrow{AB} = (-3; -3; 3)$ và độ dài đoạn thẳng $AB = 3\\sqrt{3}$.`, v: "true" },
+                { s: `Điểm $M$ thỏa mãn $\\overrightarrow{AB} + \\overrightarrow{CM} = \\vec{0}$ có tọa độ là $M(3; 1; 0)$.`, v: "true" },
+                { s: `Ba điểm $A, B, C$ không thẳng hàng.`, v: "false" }, // AC = (-4,-4,4) = 4/3 AB => thẳng hàng
+                { s: `Điểm $N$ thuộc mặt phẳng $(Oxy)$ sao cho $A, B, N$ thẳng hàng có tọa độ là $N(3; 1; 0)$.`, v: "true" }
+            ];
+            let labels = ['a', 'b', 'c', 'd'];
+            statements.forEach((stmt, i) => {
+                html += `<tr data-ans="${stmt.v}"><td><b>${labels[i]})</b> ${stmt.s}</td>
+                <td style="width: 100px;"><label><input type="radio" name="q2_${questionCounter}_${i}" value="true"> Đúng</label></td>
+                <td style="width: 100px;"><label><input type="radio" name="q2_${questionCounter}_${i}" value="false"> Sai</label></td>
+                <td style="width: 140px;"><span class="feedback"></span></td></tr>`;
+            });
+            return html + `</tbody></table></div></div>`;
+        }
+
+        function genT2_Bai242_DenTreoTran() {
+            let html = `<div class="question type2-q"><div><b>Câu ${questionCounter++}:</b> (Bài 2.42 SGK) Một chiếc đèn được treo cách trần nhà $0,5\\text{ m}$, cách hai tường vuông góc lần lượt là $1,2\\text{ m}$ và $1,6\\text{ m}$. Người ta di chuyển đèn đến vị trí mới cách trần nhà $0,4\\text{ m}$, cách hai tường đều là $1,5\\text{ m}$. Chọn hệ trục $Oxyz$ có gốc $O$ tại góc giao giữa trần nhà và hai tường, $Ox, Oy$ nằm trên trần nhà, $Oz$ hướng xuống dưới (đơn vị: $\\text{m}$). Xét tính đúng sai của các mệnh đề sau:</div>`;
+            html += `<div class="table-responsive"><table class="tf-table"><tbody>`;
+            let statements = [
+                { s: `Tọa độ của chiếc đèn lúc ban đầu là $A(1,2;\\; 1,6;\\; 0,5)$.`, v: "true" },
+                { s: `Tọa độ của chiếc đèn sau khi di chuyển là $B(1,5;\\; 1,5;\\; 0,4)$.`, v: "true" },
+                { s: `Vectơ độ dịch chuyển của chiếc đèn là $\\overrightarrow{AB} = (0,3;\\; -0,1;\\; -0,1)$.`, v: "true" },
+                { s: `Khoảng cách giữa vị trí mới và vị trí ban đầu của chiếc đèn lớn hơn $0,5\\text{ m}$.`, v: "false" } // sqrt(0.11) ~ 0.33 m < 0.5 m
+            ];
+            let labels = ['a', 'b', 'c', 'd'];
+            statements.forEach((stmt, i) => {
+                html += `<tr data-ans="${stmt.v}"><td><b>${labels[i]})</b> ${stmt.s}</td>
+                <td style="width: 100px;"><label><input type="radio" name="q2_${questionCounter}_${i}" value="true"> Đúng</label></td>
+                <td style="width: 100px;"><label><input type="radio" name="q2_${questionCounter}_${i}" value="false"> Sai</label></td>
+                <td style="width: 140px;"><span class="feedback"></span></td></tr>`;
+            });
+            return html + `</tbody></table></div></div>`;
+        }
+
+        // ================= SINH CÂU HỎI TRẢ LỜI NGẮN (DẠNG 3) =================
+        function genT3_Bai240_DoDaiU() {
+            let ax = randInt(-3, 3), ay = randInt(-3, 3), az = randInt(-3, 3);
+            let bx = randNonZero(-2, 2), by = randNonZero(-2, 2), bz = randNonZero(-2, 2);
+            let ux = ax - 2 * bx, uy = ay - 2 * by, uz = az - 2 * bz;
+            let ans = ux * ux + uy * uy + uz * uz;
+            let html = `<div class="question type3-q">
+                <div><b>Câu ${questionCounter++}:</b> (Tương tự Bài 2.40 SGK) Trong không gian $Oxyz$, cho hai vectơ $\\vec{a} = (${ax}; ${ay}; ${az})$ và $\\vec{b} = (${bx}; ${by}; ${bz})$. Đặt $\\vec{u} = \\vec{a} - 2\\vec{b}$. Tính giá trị của $|\\vec{u}|^2$.</div>
+                <div style="margin-top: 10px; display: flex; align-items: center; gap: 10px;">
+                    <label><b>Trả lời: </b></label>
+                    <input type="text" class="short-ans-input" data-ans="${ans}" placeholder="Nhập số...">
+                    <span class="feedback"></span>
+                </div>
+            </div>`;
+            return html;
+        }
+
+        function genT3_Bai238_TimDiemOz() {
+            // A(2;-1;3), B(1;1;-1), C(-1;0;2) -> m = 1. Tổng quát hóa nhẹ để luôn ra nguyên:
+            let zA = randInt(2, 5), zC = zA - 1; // zC - zA = -1
+            let zB = randInt(-3, 1);
+            // A(2; -1; zA), C(-1; 0; zC) => AC = (-3; 1; -1)
+            // B(1; 1; zB), M(0; 0; m) => BM = (-1; -1; m - zB)
+            // BM.AC = 3 - 1 - (m - zB) = 0 => m = 2 + zB
+            let ans = 2 + zB;
+            let html = `<div class="question type3-q">
+                <div><b>Câu ${questionCounter++}:</b> (Tương tự Bài 2.38b SGK) Trong không gian $Oxyz$, cho ba điểm $A(2; -1; ${zA})$, $B(1; 1; ${zB})$ và $C(-1; 0; ${zC})$. Biết điểm $M(0; 0; m)$ thuộc trục $Oz$ sao cho đường thẳng $BM$ vuông góc với đường thẳng $AC$. Tìm giá trị của $m$.</div>
+                <div style="margin-top: 10px; display: flex; align-items: center; gap: 10px;">
+                    <label><b>Trả lời: </b></label>
+                    <input type="text" class="short-ans-input" data-ans="${ans}" placeholder="Nhập số...">
+                    <span class="feedback"></span>
+                </div>
+            </div>`;
+            return html;
+        }
+
+        function genT3_Bai239_HinhHopTongToaDo() {
+            let ax = randInt(1, 4), ay = randInt(1, 4), az = randInt(1, 3);
+            let cx = randInt(-2, 2), cy = randInt(1, 4), cz = randInt(1, 3);
+            let ox = randInt(-1, 3), oy = randInt(-2, 2), oz = randInt(1, 3);
+            // B' = A + C + O'
+            let ans = (ax + cx + ox) + (ay + cy + oy) + (az + cz + oz);
+            let html = `<div class="question type3-q">
+                <div><b>Câu ${questionCounter++}:</b> (Tương tự Bài 2.39 SGK) Trong không gian $Oxyz$, cho hình hộp $OABC.O'A'B'C'$ có $A(${ax}; ${ay}; ${az})$, $C(${cx}; ${cy}; ${cz})$ và $O'(${ox}; ${oy}; ${oz})$. Giả sử đỉnh $B'$ có tọa độ $(x; y; z)$. Tính tổng $S = x + y + z$.</div>
+                <div style="margin-top: 10px; display: flex; align-items: center; gap: 10px;">
+                    <label><b>Trả lời: </b></label>
+                    <input type="text" class="short-ans-input" data-ans="${ans}" placeholder="Nhập số...">
+                    <span class="feedback"></span>
+                </div>
+            </div>`;
+            return html;
+        }
+
+        function genT3_Bai242_DenTreo() {
+            let html = `<div class="question type3-q">
+                <div><b>Câu ${questionCounter++}:</b> (Bài 2.42b SGK) Một chiếc đèn được treo cách trần nhà $0,5\\text{ m}$, cách hai bức tường vuông góc lần lượt là $1,2\\text{ m}$ và $1,6\\text{ m}$. Người ta di chuyển chiếc đèn đó đến vị trí mới cách trần nhà $0,4\\text{ m}$, cách hai tường đều là $1,5\\text{ m}$. Hỏi vị trí mới của chiếc đèn cách vị trí ban đầu là bao nhiêu mét? <i>(Làm tròn kết quả đến chữ số thập phân thứ nhất)</i>.</div>
+                <div style="margin-top: 10px; display: flex; align-items: center; gap: 10px;">
+                    <label><b>Trả lời: </b></label>
+                    <input type="text" class="short-ans-input" data-ans="0.3" placeholder="VD: 0.3">
+                    <span class="feedback"></span>
+                </div>
+            </div>`;
+            return html;
+        }
+
+        // ================= ĐIỀU KHIỂN & CHẤM ĐIỂM =================
+        function generateTest() {
+            try {
+                let n1 = parseInt(document.getElementById('numType1').value);
+                let n2 = parseInt(document.getElementById('numType2').value);
+                let n3 = parseInt(document.getElementById('numType3').value);
+                let testContent = document.getElementById('test-content');
+                document.getElementById('output').style.display = 'block';
+                document.getElementById('submitBtn').style.display = 'inline-block';
+                document.getElementById('score-display').innerHTML = '';
+                document.getElementById('advice-display').style.display = 'none';
+                questionCounter = 1; let finalHtml = ""; 
+ 
+                if (n1 > 0) {
+                    finalHtml += "<h3>Phần I: Câu trắc nghiệm nhiều phương án lựa chọn</h3>";
+                    let t1_funcs = shuffle([genT1_Bai225_TuDien, genT1_Bai226_HinhHop, genT1_Bai228_TuDienDeu, genT1_Bai230_HinhBinhHanh, genT1_Bai231_TrongTam, genT1_Bai233_234_GocVecto]);
+                    for (let i = 0; i < n1; i++) { finalHtml += t1_funcs[i % t1_funcs.length](); }
+                }
+                if (n2 > 0) {
+                    finalHtml += "<h3 style='margin-top:25px;'>Phần II: Câu trắc nghiệm đúng sai</h3>";
+                    let t2_funcs = shuffle([genT2_Bai238_TamGiacOz, genT2_Bai239_HinhHopOxyz, genT2_Bai241_BaDiemThangHang, genT2_Bai242_DenTreoTran]);
+                    for (let i = 0; i < n2; i++) { finalHtml += t2_funcs[i % t2_funcs.length](); }
+                }
+                if (n3 > 0) {
+                    finalHtml += "<h3 style='margin-top:25px;'>Phần III: Câu trắc nghiệm trả lời ngắn</h3>";
+                    let t3_funcs = shuffle([genT3_Bai240_DoDaiU, genT3_Bai238_TimDiemOz, genT3_Bai239_HinhHopTongToaDo, genT3_Bai242_DenTreo]);
+                    for (let i = 0; i < n3; i++) { finalHtml += t3_funcs[i % t3_funcs.length](); }
+                }
+ 
+                testContent.innerHTML = finalHtml; 
+                
+                if (window.MathJax && MathJax.typesetPromise) {
+                    MathJax.typesetClear([testContent]);
+                    MathJax.typesetPromise([testContent]).catch(function (err) { console.error(err.message); });
+                }
+                document.getElementById('output').scrollIntoView({ behavior: 'smooth', block: 'start' });
+            } catch (error) {
+                console.error("Lỗi khi tạo đề:", error);
+                alert("Đã xảy ra lỗi kỹ thuật. Vui lòng nhấn Tạo Đề lại!");
+            }
+        }
+ 
+        function checkAnswers() {
+            let totalScore = 0; let maxScore = 0;
+            document.querySelectorAll('.type1-q').forEach(q => { maxScore++; let radios = q.querySelectorAll('input[type="radio"]'); let answered = false; radios.forEach(radio => { let li = radio.closest('li'); li.classList.remove('is-correct', 'is-incorrect'); li.style.border = "1px solid transparent"; if (radio.checked) { answered = true; if (radio.value === "true") { li.classList.add('is-correct'); totalScore++; } else { li.classList.add('is-incorrect'); } } if (radio.value === "true" && answered) li.style.border = "2px solid var(--correct-border)"; }); });
+            document.querySelectorAll('.type2-q tr[data-ans]').forEach(row => { maxScore++; let correctAns = row.getAttribute('data-ans'), radios = row.querySelectorAll('input[type="radio"]'), feedback = row.querySelector('.feedback'); row.classList.remove('is-correct', 'is-incorrect'); feedback.innerHTML = ""; let checkedVal = null; radios.forEach(r => { if (r.checked) checkedVal = r.value; }); if (checkedVal !== null) { if (checkedVal === correctAns) { row.classList.add('is-correct'); feedback.innerHTML = "✔ ĐÚNG"; feedback.className = "feedback text-correct"; totalScore++; } else { row.classList.add('is-incorrect'); feedback.innerHTML = `✘ SAI (Đ.Án: ${correctAns === "true" ? "Đúng" : "Sai"})`; feedback.className = "feedback text-incorrect"; } } });
+            document.querySelectorAll('.short-ans-input').forEach(input => { maxScore++; let correctAns = input.getAttribute('data-ans'), userAns = input.value.trim().replace(',', '.'), feedback = input.nextElementSibling; input.classList.remove('is-correct', 'is-incorrect'); if (userAns !== "") { if (Number(userAns) === Number(correctAns)) { input.classList.add('is-correct'); feedback.innerHTML = "✔ CHÍNH XÁC"; feedback.className = "feedback text-correct"; totalScore++; } else { input.classList.add('is-incorrect'); feedback.innerHTML = `✘ SAI (Đ.Án: ${correctAns})`; feedback.className = "feedback text-incorrect"; } } });
+            let percent = maxScore === 0 ? 0 : Math.round((totalScore/maxScore)*100);
+            let scoreDisplay = document.getElementById('score-display'); let adviceBox = document.getElementById('advice-display');
+            scoreDisplay.innerHTML = `Bạn đã đạt: ${totalScore} / ${maxScore} điểm (${percent}%)`; adviceBox.style.display = 'block';
+            if (percent < 50) { adviceBox.style.backgroundColor = '#f8d7da'; adviceBox.style.color = '#721c24'; adviceBox.innerHTML = "Kết quả chưa tốt. Hãy ôn tập lại quy tắc hình hộp, hệ thức trọng tâm và các công thức tọa độ trong không gian Oxyz nhé!"; } else if (percent < 80) { adviceBox.style.backgroundColor = '#fff3cd'; adviceBox.style.color = '#856404'; adviceBox.innerHTML = "Khá tốt! Hãy kiểm tra kỹ lại dấu khi tính tích vô hướng, tìm đỉnh hình hộp và tọa độ điểm trên trục Oz/mặt phẳng (Oxy)."; } else { adviceBox.style.backgroundColor = '#d4edda'; adviceBox.style.color = '#155724'; adviceBox.innerHTML = "Xuất sắc! Bạn đã nắm vững toàn bộ kiến thức Chương II: Vectơ và Hệ trục tọa độ trong không gian!"; }
+            document.getElementById('score-display').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+    </script>
+</body>
+</html>
